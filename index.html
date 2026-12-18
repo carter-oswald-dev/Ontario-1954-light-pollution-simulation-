@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night sky of 1954</title>
+<meta name="claude:search" content="A stripped-down, Stellarium-based planetarium showing the clear, moonless night sky over southern Ontario around 1954. Click a spot on the map of modelled 1950s sky brightness; the all-sky dome is drawn with Stellarium's own eye-adaptation, star-brightness and light-pollution maths, its star catalogue and Milky Way panorama. A slider moves between the bright and dark ends of the model's error range.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070b16;--panel:#0e1424;--ink:#e9edf5;--mute:#9aa3b8;--acc:#8fd3ff;--sup:#a59fd6;--line:#1f2840}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;font-weight:300;line-height:1.05;margin:0}
+.mute{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:20px 16px 8px}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:8px 0 0;max-width:70ch;color:var(--mute)}
+</style>
+<header><h1 id="headline">The night sky of 1954</h1><p>A clear, moonless night over southern Ontario, drawn with Stellarium's own sky maths and images. Tap the map to pick a spot; the dome shows the whole sky, zenith in the middle, horizon at the edge.</p></header>
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px 16px 24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+#domewrap{position:relative;width:100%;aspect-ratio:1}
+#dome{width:100%;height:100%;display:block;border-radius:50%;background:#000}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+#map{width:100%;display:block;border-radius:8px;cursor:crosshair;background:#03050c;touch-action:manipulation}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px;margin-top:12px}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats b{display:block;font-family:"Inter Tight",sans-serif;font-weight:500;font-size:24px;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+label{display:block;font-size:14px;color:var(--mute);margin-top:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+input[type=datetime-local],select{font:inherit;font-size:16px;width:100%;min-height:44px;margin-top:4px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:#0a0f1c;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.row label{margin:0;display:flex;gap:6px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-6px}
+#where,#note{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.4em}
+input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<main>
+<div><div id="domewrap"><canvas id="dome" aria-label="All-sky view, north at top, east at left"></canvas></div>
+<div class="stats"><div><b id="sqm">–</b><span>sky brightness used, mag/arcsec²</span></div><div><b id="lum">–</b><span>Stellarium light pollution, mcd/m²</span></div><div><b id="nelm">–</b><span>naked-eye limit (Stellarium/Schaefer)</span></div><div><b id="bortle">–</b><span>Bortle class (Stellarium)</span></div><div><b id="lim">–</b><span>faintest star drawn, mag</span></div><div><b id="nst">–</b><span>stars drawn</span></div></div>
+<div id="note"></div></div>
+<div class="card">
+<h2 style="font-size:24px">Pick a spot</h2>
+<canvas id="map" aria-label="Map of modelled 1955 sky brightness; click to choose a location"></canvas>
+<div id="where">Loading the sky model…</div>
+<label for="err">Error range: <span id="errtxt">middle estimate</span></label>
+<input type="range" id="err" min="-2" max="2" step="0.1" value="0">
+<div class="ticks"><span>brighter (−2σ)</span><span>middle</span><span>darker (+2σ)</span></div>
+<label for="when">Date and time (Eastern Standard Time, UTC−5)</label>
+<input type="datetime-local" id="when" value="1954-08-20T23:30">
+<label for="fov">Eye adaptation</label>
+<select id="fov"><option value="60">Stellarium at a 60° view (matches naked-eye limits)</option><option value="180">Stellarium fully zoomed out (180°)</option></select>
+<label for="eye">Observer</label>
+<select id="eye"><option value="6.5">Good eyesight: never fainter than 6.5 mag</option><option value="6.0">Average eyesight: never fainter than 6.0 mag</option></select>
+<div class="row"><label><input type="checkbox" id="lines"> Constellation lines</label><label><input type="checkbox" id="mw" checked> Milky Way</label></div>
+</div>
+</main>
+<style>
+footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:14px}
+footer p{max-width:80ch}
+</style>
+<footer>
+<p>How it works: the sky brightness for the chosen spot comes from the topo-sharpened 1955 model, and the slider moves through its Monte Carlo error range (±1σ is the 16th–84th percentile). That value is handed to a JavaScript port of Stellarium's own code, the same way Stellarium's light-pollution setting takes a mag/arcsec² value: it becomes a light-pollution luminance in cd/m², which sets the eye adaptation, star sizes and brightness, the faintest star drawn and how much of the Milky Way survives. The natural night-sky glow is Stellarium's Schaefer model, including its solar-cycle term for the year. Like Stellarium, the light pollution is spread evenly over the sky, so there are no glow domes over towns. Stars are also capped at what a person with good (or average) eyesight could see: never fainter than 6.5 (or 6.0) mag, and never fainter than the naked-eye limit for that sky brightness from Schaefer's formula that Stellarium uses. Star positions are Stellarium's Hipparcos/Gaia catalogue to magnitude 7.5, moved back to 1954 for proper motion and precession. No moon, planets, clouds or landscape are drawn.</p>
+<p>Credits: Stellarium (GPL-2.0-or-later), ported in <a href="stellarium-port.js">stellarium-port.js</a>; star textures and catalogue from Stellarium; Milky Way panorama by Axel Mellinger, University of Potsdam, as packaged with Stellarium; constellation lines from d3-celestial.</p>
+</footer>
+<script src="stellarium-port.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), D2R=Math.PI/180;
+let meta,lines,colorTable,R,G,B,valid=[],sel=null,mapImg=null,stars=null,mwTex=null,sprites=null,halo=null;
+const cities=[["Toronto",43.65,-79.38],["Hamilton",43.25,-79.87],["London",42.98,-81.25],["Windsor",42.30,-83.02],["Sarnia",42.97,-82.40],["Owen Sound",44.57,-80.94],["Barrie",44.39,-79.69],["St. Catharines",43.16,-79.24],["Goderich",43.74,-81.71],["Orillia",44.61,-79.42]];
+const magAt=(A,i)=>A[i]?meta.mag0-(A[i]-1)*meta.dmag:NaN;
+function curMag(){const s=+$('err').value,m=magAt(R,sel),b=magAt(G,sel),d=magAt(B,sel);return Math.min(s<0?m+s*(m-b):m+s*(d-m),22.0)}
+// ---------- map
+const mapc=$('map'),mctx=mapc.getContext('2d');
+function ramp(t){t=Math.max(0,Math.min(1,t));const c=[[3,5,12],[40,20,80],[140,40,110],[230,90,70],[255,190,90],[255,250,220]];const x=t*(c.length-1),i=Math.min(Math.floor(x),c.length-2),f=x-i;return c[i].map((v,k)=>v+(c[i+1][k]-v)*f)}
+function buildMapImg(){const o=document.createElement('canvas');o.width=meta.w;o.height=meta.h;const x=o.getContext('2d'),im=x.createImageData(meta.w,meta.h);
+  for(let i=0;i<meta.w*meta.h;i++){if(!R[i]){im.data[i*4+3]=0;continue}const c=ramp(Math.pow((22.05-magAt(R,i))/5.5,0.55));im.data[i*4]=c[0];im.data[i*4+1]=c[1];im.data[i*4+2]=c[2];im.data[i*4+3]=255}
+  x.putImageData(im,0,0);mapImg=o}
+const lat0=()=>meta.north-meta.h*meta.step/2;
+function drawMap(){if(!mapImg)return;const W=mapc.clientWidth,H=Math.round(W*meta.h/(meta.w*Math.cos(lat0()*D2R))),dpr=devicePixelRatio||1;
+  mapc.width=W*dpr;mapc.height=H*dpr;mapc.style.height=H+'px';mctx.setTransform(dpr,0,0,dpr,0,0);mctx.clearRect(0,0,W,H);mctx.drawImage(mapImg,0,0,W,H);
+  const P=(la,lo)=>[(lo-meta.west)/(meta.w*meta.step)*W,(meta.north-la)/(meta.h*meta.step)*H];
+  mctx.strokeStyle='rgba(160,175,210,.18)';mctx.lineWidth=1;mctx.font='12px Inter,sans-serif';
+  for(let lo=Math.ceil(meta.west*2)/2;lo<meta.west+meta.w*meta.step;lo+=0.5){const[x]=P(0,lo);mctx.beginPath();mctx.moveTo(x,0);mctx.lineTo(x,H);mctx.stroke()}
+  for(let la=Math.floor(meta.north*2)/2;la>meta.north-meta.h*meta.step;la-=0.5){const[,y]=P(la,0);mctx.beginPath();mctx.moveTo(0,y);mctx.lineTo(W,y);mctx.stroke()}
+  mctx.fillStyle='rgba(235,240,250,.85)';for(const[n,la,lo]of cities){const[x,y]=P(la,lo),w=mctx.measureText(n).width;mctx.fillText(n,x+4+w>W-4?x-w-4:x+4,y-4)}
+  if(sel!=null){const r=Math.floor(sel/meta.w),c=sel%meta.w,[x,y]=P(meta.north-(r+.5)*meta.step,meta.west+(c+.5)*meta.step);mctx.strokeStyle='#8fd3ff';mctx.lineWidth=2.5;mctx.beginPath();mctx.arc(x,y,7,0,7);mctx.stroke();
+    mctx.beginPath();for(const[a,b,c2,d]of[[-12,0,-4,0],[4,0,12,0],[0,-12,0,-4],[0,4,0,12]]){mctx.moveTo(x+a,y+b);mctx.lineTo(x+c2,y+d)}mctx.stroke()}}
+function pick(lon,lat){const c0=(lon-meta.west)/meta.step-.5,r0=(meta.north-lat)/meta.step-.5,k=Math.cos(lat0()*D2R);let best=-1,bd=1e18;
+  for(const i of valid){const dc=(i%meta.w-c0)*k,dr=Math.floor(i/meta.w)-r0,d=dc*dc+dr*dr;if(d<bd){bd=d;best=i}}
+  sel=best;const km=Math.sqrt(bd)*meta.step*111,r=Math.floor(sel/meta.w),la=meta.north-(r+.5)*meta.step,lo=meta.west+(sel%meta.w+.5)*meta.step;
+  $('where').textContent=`${la.toFixed(3)}° N, ${(-lo).toFixed(3)}° W`+(km>0.5?` · nearest modelled spot, ${km.toFixed(km<10?1:0)} km from where you clicked`:'');
+  try{localStorage.setItem('sky1954-sel',String(sel))}catch(e){}
+  drawMap();drawSky()}
+mapc.addEventListener('click',e=>{if(!meta)return;const b=mapc.getBoundingClientRect();pick(meta.west+(e.clientX-b.left)/b.width*meta.w*meta.step,meta.north-(e.clientY-b.top)/b.height*meta.h*meta.step)});
+// ---------- astronomy helpers
+function when(){return new Date($('when').value+':00-05:00')}
+function lst(t,lon){const jd=t.getTime()/864e5+2440587.5;return((280.46061837+360.98564736629*(jd-2451545)+lon)%360+360)%360}
+function sunRaDec(t){const n=t.getTime()/864e5+2440587.5-2451545,L=(280.46+0.9856474*n)%360,g=(357.528+0.9856003*n)*D2R,lam=(L+1.915*Math.sin(g)+0.02*Math.sin(2*g))*D2R,eps=23.439*D2R;
+  return[(Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam))/D2R+360)%360,Math.asin(Math.sin(eps)*Math.sin(lam))/D2R]}
+function altaz(ra,dec,sp,cp,ls){const H=(ls-ra)*D2R,d=dec*D2R,sd=Math.sin(d),cd=Math.cos(d),ch=Math.cos(H);const sa=sd*sp+cd*cp*ch;
+  return[Math.asin(sa),Math.atan2(-Math.sin(H)*cd,sd*cp-cd*sp*ch)]}
+const drawer=new Stel.SkyDrawer(),skyb=new Stel.Skybright();
+// ---------- sky
+const dome=$('dome'),dctx=dome.getContext('2d');
+function drawSky(){if(sel==null||!stars)return;
+  const S=dome.clientWidth,dpr=devicePixelRatio||1,P=Math.round(S*dpr);dome.width=P;dome.height=P;
+  const Rr=P/2-1,cx=P/2,cy=P/2,mz=curMag(),lp=Stel.mpsasToLuminance(mz),fov=+$('fov').value;
+  const row=Math.floor(sel/meta.w),la=meta.north-(row+.5)*meta.step,lo=meta.west+(sel%meta.w+.5)*meta.step,t=when(),ls=lst(t,lo),sp=Math.sin(la*D2R),cp=Math.cos(la*D2R);
+  const[sra,sdec]=sunRaDec(t),[salt,saz]=altaz(sra,sdec,sp,cp,ls),sun=[Math.cos(salt)*Math.sin(saz),Math.cos(salt)*Math.cos(saz),Math.sin(salt)];
+  skyb.setDate(t.getUTCFullYear(),t.getUTCMonth()+1,100);skyb.setLocation(la*D2R,300,15,40);skyb.setSunMoon(-1,sun[2]);
+  // atmosphere luminance on a grid (AtmospherePreetham::computeColor, Schaefer model + light pollution)
+  const N=Math.min(360,P>>1),Lg=new Float32Array(N*N),Zg=new Float32Array(N*N);let sum=0,cnt=0;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const dx=(x+.5)/N*2-1,dy=(y+.5)/N*2-1,q=Math.hypot(dx,dy),i=y*N+x;if(q>1.005){Lg[i]=-1;continue}
+    const alt=(90-Math.min(q,1)*90)*D2R,az=Math.atan2(-dx,-dy),v=[Math.cos(alt)*Math.sin(az),Math.cos(alt)*Math.cos(az),Math.sin(alt)];
+    let l=skyb.getLuminance(-1,v[0]*sun[0]+v[1]*sun[1]+v[2]*sun[2],Math.max(v[2],0.001))+0.0001+lp;Lg[i]=l;Zg[i]=v[2];sum+=l;cnt++}
+  const avg=sum/cnt;
+  drawer.eye.setWorldAdaptationLuminance(3.75+avg*3.5);   // LandscapeMgr::update reportLuminanceInFov
+  drawer.update(lp,fov);
+  const mwb=Stel.milkyWayBrightness(drawer,avg),showMW=$('mw').checked;
+  const im=dctx.createImageData(N,N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,o=i*4;if(Lg[i]<0){im.data[o+3]=0;continue}
+    let[r,g,b]=drawer.eye.xyYToRGB(0.29,0.30,Lg[i]);
+    if(showMW&&mwTex){const dx=(x+.5)/N*2-1,dy=(y+.5)/N*2-1,q=Math.min(1,Math.hypot(dx,dy)),alt=(90-q*90)*D2R,A=Math.atan2(-dx,-dy),sa=Math.sin(alt),ca=Math.cos(alt);
+      const dec=Math.asin(sa*sp+ca*cp*Math.cos(A)),H=Math.atan2(-Math.sin(A)*ca,sa*cp-ca*sp*Math.cos(A)),ra=((ls-H/D2R)%360+360)%360;
+      let u=((90-ra)/360)%1;if(u<0)u+=1;const tx=Math.min(mwTex.w-1,Math.floor(u*mwTex.w)),ty=Math.min(mwTex.h-1,Math.floor((90-dec/D2R)/180*mwTex.h)),k=(ty*mwTex.w+tx)*4;
+      const f=mwb.c*Stel.milkyWayExtinction(drawer.extinctionMag(Math.max(sa,0.001)),mwb.bortleIntensity)/255;
+      r+=mwTex.d[k]*f;g+=mwTex.d[k+1]*f;b+=mwTex.d[k+2]*f}
+    im.data[o]=Math.min(255,Math.max(0,r*255));im.data[o+1]=Math.min(255,Math.max(0,g*255));im.data[o+2]=Math.min(255,Math.max(0,b*255));im.data[o+3]=255}
+  const off=document.createElement('canvas');off.width=N;off.height=N;off.getContext('2d').putImageData(im,0,0);
+  dctx.save();dctx.beginPath();dctx.arc(cx,cy,Rr,0,7);dctx.clip();dctx.imageSmoothingEnabled=true;dctx.drawImage(off,0,0,P,P);
+  const proj=(alt,az)=>{const q=(90-alt/D2R)/90*Rr;return[cx-q*Math.sin(az),cy-q*Math.cos(az)]};
+  if($('lines').checked){dctx.strokeStyle='rgba(120,160,220,.35)';dctx.lineWidth=dpr;dctx.beginPath();
+    for(const line of lines){let pen=false;for(const[ra,de]of line){const[al,az]=altaz(ra,de,sp,cp,ls),[x,y]=proj(al,az);if(al<-0.03){pen=false;continue}pen?dctx.lineTo(x,y):dctx.moveTo(x,y);pen=true}}dctx.stroke()}
+  // stars (StelSkyDrawer::computeRCMag + drawPointSource, additive blending)
+  dctx.globalCompositeOperation='lighter';const sc=Math.max(0.6,P/1000);let n=0;
+  const eyeMax=+$('eye').value,cap=Math.min(eyeMax,Stel.luminanceToNELM(lp)-(6.5-eyeMax)),lim=Math.min(drawer.limitMagnitude,cap);
+  for(let j=0;j<stars.n;j++){const mag=stars.mag[j];if(mag>lim)break;
+    const[al,az]=altaz(stars.ra[j],stars.dec[j],sp,cp,ls);if(al<=0)continue;
+    const am=mag+drawer.extinctionMag(Math.sin(al));if(am>cap)continue;const rc=drawer.computeRCMag(am);if(!rc)continue;n++;
+    const[x,y]=proj(al,az),rad=rc.radius*sc,ci=Math.max(0,Math.min(127,Math.round((stars.bv[j]+0.5)*127/4)));
+    dctx.globalAlpha=Math.min(1,rc.lum);dctx.drawImage(sprites[ci],x-rad,y-rad,2*rad,2*rad);
+    const big=(8+5)*sc;if(rad>big){const cm=Math.min(1,rc.lum,(rad-big)/30/sc),rm=150*sc;dctx.globalAlpha=cm;dctx.drawImage(halo[ci],x-rm,y-rm,2*rm,2*rm)}}
+  dctx.restore();dctx.globalAlpha=1;dctx.globalCompositeOperation='source-over';
+  dctx.strokeStyle='#2a3350';dctx.lineWidth=2*dpr;dctx.beginPath();dctx.arc(cx,cy,Rr,0,7);dctx.stroke();
+  dctx.fillStyle='#cfd8ee';dctx.font=`600 ${Math.max(13*dpr,P/36)}px Inter,sans-serif`;dctx.textAlign='center';dctx.textBaseline='middle';
+  for(const[tx,az]of[['N',0],['E',90],['S',180],['W',270]]){const[x,y]=proj(-6*D2R,az*D2R);dctx.fillText(tx,Math.min(P-12,Math.max(12,x)),Math.min(P-12,Math.max(12,y)))}
+  const ne=Stel.luminanceToNELM(lp);
+  $('sqm').textContent=mz.toFixed(2);$('lum').textContent=(lp*1000).toFixed(2);$('nelm').textContent=ne.toFixed(1);$('bortle').textContent=Stel.nelmToBortle(ne);$('lim').textContent=lim.toFixed(1);$('nst').textContent=n.toLocaleString();
+  const s=+$('err').value;$('errtxt').textContent=s==0?'middle estimate':(s<0?`${(-s).toFixed(1)}σ brighter`:`${s.toFixed(1)}σ darker`);
+  $('note').textContent=salt>-12*D2R?`The sun is only ${(-salt/D2R).toFixed(0)}° below the horizon at this time, so twilight brightens the sky; pick a later hour for full darkness.`:'';
+  $('headline').textContent=`The night sky of 1954: ${n.toLocaleString()} stars visible`}
+['err','when','lines','mw','fov','eye'].forEach(id=>$(id).addEventListener('input',drawSky));
+new ResizeObserver(()=>{drawMap();drawSky()}).observe($('domewrap'));
+// ---------- loading
+const ld=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('could not load '+u));i.src=u});
+const pixels=img=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);return x.getImageData(0,0,img.width,img.height).data};
+function tint(img,col,size){const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.drawImage(img,0,0,size,size);const d=x.getImageData(0,0,size,size);
+  for(let i=0;i<d.data.length;i+=4){const L=d.data[i];d.data[i]=col[0]*255;d.data[i+1]=col[1]*255;d.data[i+2]=col[2]*255;d.data[i+3]=L}x.putImageData(d,0,0);return c}
+(async()=>{
+  try{
+    const[js,img,mwi,st,hl,bin]=await Promise.all([fetch('sky1955.json').then(r=>r.json()),ld('sky1955.png'),ld('milkyway.png'),ld('star16x16.png'),ld('haloLune.png'),ld('stars1954.png')]);
+    ({meta,lines,colorTable}=js);
+    const d=pixels(img),n=meta.w*meta.h;R=new Uint8Array(n);G=new Uint8Array(n);B=new Uint8Array(n);for(let i=0;i<n;i++){R[i]=d[i*4];G[i]=d[i*4+1];B[i]=d[i*4+2];if(R[i])valid.push(i)}
+    mwTex={w:mwi.width,h:mwi.height,d:pixels(mwi)};
+    sprites=colorTable.map(c=>tint(st,c,32));halo=colorTable.map(c=>tint(hl,c,128));
+    const sp=pixels(bin),raw=new Uint8Array(sp.length/4*3);for(let i=0,j=0;i<sp.length;i+=4){raw[j++]=sp[i];raw[j++]=sp[i+1];raw[j++]=sp[i+2]}const dv=new DataView(raw.buffer),ns=26658;stars={n:ns,ra:new Float32Array(ns),dec:new Float32Array(ns),mag:new Float32Array(ns),bv:new Float32Array(ns)};
+    for(let i=0;i<ns;i++){stars.ra[i]=dv.getUint16(i*8,true)/65536*360;stars.dec[i]=dv.getInt16(i*8+2,true)/360;stars.mag[i]=dv.getInt16(i*8+4,true)/1000;stars.bv[i]=dv.getInt16(i*8+6,true)/1000}
+    buildMapImg();
+    let s0=null;try{s0=+localStorage.getItem('sky1954-sel')}catch(e){}
+    if(s0&&R[s0]){const r=Math.floor(s0/meta.w);pick(meta.west+(s0%meta.w+.5)*meta.step,meta.north-(r+.5)*meta.step)}else pick(-80.9,44.15);
+  }catch(e){$('where').textContent='Could not load the sky: '+e.message}
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

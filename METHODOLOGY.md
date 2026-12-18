@@ -1,6 +1,6 @@
 # Methodology: a 1954 night sky for southern Ontario
 
-This document explains how the sky-brightness map behind this page was built: where the data came from, how each step works, and how far each step can be trusted. It ends with how the planetarium view turns that map into a picture of the sky.
+This document explains how the sky-brightness map behind this page was built: where the data came from, how each step works, and how far each step can be trusted. It ends with how the planetarium view turns that map into a picture of the sky, and with the 2025 map used for comparison.
 
 The method has five parts:
 
@@ -213,7 +213,36 @@ The page turns the sky brightness at a chosen spot into a view of the sky, using
 
 ---
 
-## 7. Main limitations
+## 7. The 2025 comparison map
+
+The page can also show the sky in 2025, using the **2025 Light Pollution Atlas by David Lorenz** (djlorenz.github.io/astronomy/lp/).
+
+**Where it comes from.** Lorenz recalculates Pierantonio Cinzano's World Atlas method using annual cloud-free night-time lights from NOAA's VIIRS satellite, as processed by the Earth Observation Group at the Colorado School of Mines. Like the 1955 map, it is a model of how upward light scatters in the atmosphere, not a direct measurement of the sky.
+
+**What was used.**
+- The full-resolution North America map (`NorthAmerica2025.png`, 1/120°, domain 7°N–75°N, 180°W–51°W, plate carrée), taken from the site's public GitHub repository.
+- The map was cropped to this area (83.5°W–78.6°W, 41.4°N–45.6°N) using that published domain, so no hand georeferencing was needed.
+- It was then resampled (nearest neighbour) onto the same 0.005° grid as the 1954 map.
+
+**Converting colours to values.** The map has 15 colour zones (0, 1a, 1b … 7a, 7b). Each zone is a range of the Light Pollution Index (LPI), the ratio of artificial to natural sky brightness, with a natural sky of 22.0 mag/arcsec²:
+- Each zone number is ×3 in artificial light, and each a/b half-step is ×√3. LPI = 1 falls at the 3b/4a boundary.
+- Each zone is given the geometric middle of its LPI range, converted with mag = 22.0 − 2.5·log₁₀(1 + LPI).
+- The zone's edges give the bright and dark ends. In 2025 mode the page's slider moves between them, in place of the Monte Carlo range used for 1954.
+
+**What the comparison shows.** Over the area covered by both maps:
+- the sky got a median of about 0.8 mag/arcsec² brighter between 1955 and 2025 (10th–90th percentile 0.2–2.0 mag);
+- the median LPI went from about 0.27 to about 2.3.
+
+The biggest changes are around Toronto, Hamilton and the Golden Horseshoe, the corridor between London and Guelph, Windsor and the Leamington greenhouse area.
+
+**Caveats.**
+- The two maps were made by different methods. The 1955 map is a population-based model sharpened with 1950s map evidence; the 2025 map is driven by satellite-measured light.
+- The 2025 zones are wide (×√3), and every point in a zone gets the same middle value. In bright town cores the zone value can come out darker than the sharpened 1955 core, which shows up as small dark rings in the change map; those are artefacts of the zone steps.
+- The Lorenz site states no licence. Credit David Lorenz and the Earth Observation Group, and check with the author before redistributing the cropped data more widely.
+
+---
+
+## 8. Main limitations
 
 - The 1955 base map is itself a population-based model with wide classes, and it was traced by hand from an image.
 - The rural light level, 25% of a town dweller's evening light, is an informed guess. No 1950s measurement of farm lighting was found.
@@ -231,3 +260,4 @@ The page turns the sky brightness at a chosen spot into a view of the sky, using
 - **1954 air photos:** Digital Air Photographs, Southern Ontario 1954, University of Toronto Map & Data Library (originally Energy, Mines and Resources Canada).
 - **Sky drawing:** Stellarium (GPL-2.0-or-later). Star catalogue and textures from Stellarium; Milky Way panorama by Axel Mellinger, University of Potsdam.
 - **Constellation lines:** d3-celestial (BSD).
+- **2025 sky brightness:** David Lorenz, Light Pollution Atlas 2025 (https://djlorenz.github.io/astronomy/lp/), based on Cinzano's World Atlas method and VIIRS annual night-time lights (version 2) from the Earth Observation Group, Payne Institute, Colorado School of Mines (https://eogdata.mines.edu/products/vnl/).

@@ -16,7 +16,7 @@ header{max-width:1240px;margin:0 auto;padding:20px 16px 8px}
 header h1{font-size:clamp(32px,5vw,48px)}
 header p{margin:8px 0 0;max-width:70ch;color:var(--mute)}
 </style>
-<header><h1 id="headline">The night sky of 1954</h1><p>A clear, moonless night over southern Ontario, drawn with Stellarium's own sky maths and images. Tap the map to pick a spot; the dome shows the whole sky, zenith in the middle, horizon at the edge.</p></header>
+<header><h1 id="headline">The night sky of 1954</h1><p>A clear, moonless night over southern Ontario in 1954, or in 2025 for comparison, drawn with Stellarium's own sky maths and images. Tap the map to pick a spot; the dome shows the whole sky, zenith in the middle, horizon at the edge.</p></header>
 <style>
 main{max-width:1240px;margin:0 auto;padding:8px 16px 24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
@@ -43,6 +43,8 @@ input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-of
 <div id="note"></div></div>
 <div class="card">
 <h2 style="font-size:24px">Pick a spot</h2>
+<label for="year" style="margin-top:6px">Year</label>
+<select id="year"><option value="1954">1954: topo-sharpened model of the 1950s</option><option value="2025">2025: Lorenz light pollution atlas (VIIRS satellite data)</option></select>
 <canvas id="map" aria-label="Map of modelled 1955 sky brightness; click to choose a location"></canvas>
 <div id="where">Loading the sky model…</div>
 <label for="err">Error range: <span id="errtxt">middle estimate</span></label>
@@ -63,16 +65,17 @@ footer p{max-width:80ch}
 </style>
 <footer>
 <p>How it works: the sky brightness for the chosen spot comes from the topo-sharpened 1955 model, and the slider moves through its Monte Carlo error range (±1σ is the 16th–84th percentile). That value is handed to a JavaScript port of Stellarium's own code, the same way Stellarium's light-pollution setting takes a mag/arcsec² value: it becomes a light-pollution luminance in cd/m², which sets the eye adaptation, star sizes and brightness, the faintest star drawn and how much of the Milky Way survives. The natural night-sky glow is Stellarium's Schaefer model, including its solar-cycle term for the year. Like Stellarium, the light pollution is spread evenly over the sky, so there are no glow domes over towns. Stars are also capped at what a person with good (or average) eyesight could see: never fainter than 6.5 (or 6.0) mag, and never fainter than the naked-eye limit for that sky brightness from Schaefer's formula that Stellarium uses. Star positions are Stellarium's Hipparcos/Gaia catalogue to magnitude 7.5, moved back to 1954 for proper motion and precession. No moon, planets, clouds or landscape are drawn.</p>
+<p>2025 sky brightness: David Lorenz, Light Pollution Atlas 2025 (<a href="https://djlorenz.github.io/astronomy/lp/">djlorenz.github.io/astronomy/lp</a>), from annual VIIRS night-lights data by the Earth Observation Group, Colorado School of Mines; cropped to this area and put on the same grid as the 1954 map, with each colour zone given its middle value. In 2025 mode the slider moves between the bright and dark edges of that zone.</p>
 <p>Credits: Stellarium (GPL-2.0-or-later), ported in <a href="stellarium-port.js">stellarium-port.js</a>; star textures and catalogue from Stellarium; Milky Way panorama by Axel Mellinger, University of Potsdam, as packaged with Stellarium; constellation lines from d3-celestial.</p>
 </footer>
 <script src="stellarium-port.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), D2R=Math.PI/180;
-let meta,lines,colorTable,R,G,B,valid=[],sel=null,mapImg=null,stars=null,mwTex=null,sprites=null,halo=null;
+let meta,lines,colorTable,R,G,B,valid=[],sel=null,mapImg=null,stars=null,DS={},year=1954,mwTex=null,sprites=null,halo=null;
 const cities=[["Toronto",43.65,-79.38],["Hamilton",43.25,-79.87],["London",42.98,-81.25],["Windsor",42.30,-83.02],["Sarnia",42.97,-82.40],["Owen Sound",44.57,-80.94],["Barrie",44.39,-79.69],["St. Catharines",43.16,-79.24],["Goderich",43.74,-81.71],["Orillia",44.61,-79.42]];
 const magAt=(A,i)=>A[i]?meta.mag0-(A[i]-1)*meta.dmag:NaN;
-function curMag(){const s=+$('err').value,m=magAt(R,sel),b=magAt(G,sel),d=magAt(B,sel);return Math.min(s<0?m+s*(m-b):m+s*(d-m),22.0)}
+function curMag(){const s=year==2025?Math.max(-1,Math.min(1,+$('err').value)):+$('err').value,m=magAt(R,sel),b=magAt(G,sel),d=magAt(B,sel);return Math.min(s<0?m+s*(m-b):m+s*(d-m),22.0)}
 // ---------- map
 const mapc=$('map'),mctx=mapc.getContext('2d');
 function ramp(t){t=Math.max(0,Math.min(1,t));const c=[[3,5,12],[40,20,80],[140,40,110],[230,90,70],[255,190,90],[255,250,220]];const x=t*(c.length-1),i=Math.min(Math.floor(x),c.length-2),f=x-i;return c[i].map((v,k)=>v+(c[i+1][k]-v)*f)}
@@ -150,10 +153,13 @@ function drawSky(){if(sel==null||!stars)return;
   for(const[tx,az]of[['N',0],['E',90],['S',180],['W',270]]){const[x,y]=proj(-6*D2R,az*D2R);dctx.fillText(tx,Math.min(P-12,Math.max(12,x)),Math.min(P-12,Math.max(12,y)))}
   const ne=Stel.luminanceToNELM(lp);
   $('sqm').textContent=mz.toFixed(2);$('lum').textContent=(lp*1000).toFixed(2);$('nelm').textContent=ne.toFixed(1);$('bortle').textContent=Stel.nelmToBortle(ne);$('lim').textContent=lim.toFixed(1);$('nst').textContent=n.toLocaleString();
-  const s=+$('err').value;$('errtxt').textContent=s==0?'middle estimate':(s<0?`${(-s).toFixed(1)}σ brighter`:`${s.toFixed(1)}σ darker`);
+  const s=+$('err').value;$('errtxt').textContent=year==2025?(s==0?'middle of the atlas colour zone':(s<0?'toward the bright edge of the zone':'toward the dark edge of the zone')):(s==0?'middle estimate':(s<0?`${(-s).toFixed(1)}σ brighter`:`${s.toFixed(1)}σ darker`));
   $('note').textContent=salt>-12*D2R?`The sun is only ${(-salt/D2R).toFixed(0)}° below the horizon at this time, so twilight brightens the sky; pick a later hour for full darkness.`:'';
-  $('headline').textContent=`The night sky of 1954: ${n.toLocaleString()} stars visible`}
+  $('headline').textContent=`The night sky of ${year}: ${n.toLocaleString()} stars visible`}
 ['err','when','lines','mw','fov','eye'].forEach(id=>$(id).addEventListener('input',drawSky));
+$('year').addEventListener('input',()=>{const y=+$('year').value;if(!DS[y]||y===year)return;
+  const r=sel!=null?Math.floor(sel/meta.w):0,lon=sel!=null?meta.west+(sel%meta.w+.5)*meta.step:-80.9,lat=sel!=null?meta.north-(r+.5)*meta.step:44.15;
+  year=y;({R,G,B,valid,stars,mapImg}=DS[y]);const w=$('when').value;$('when').value=y+w.slice(4);pick(lon,lat)});
 new ResizeObserver(()=>{drawMap();drawSky()}).observe($('domewrap'));
 // ---------- loading
 const ld=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('could not load '+u));i.src=u});
@@ -162,14 +168,16 @@ function tint(img,col,size){const c=document.createElement('canvas');c.width=c.h
   for(let i=0;i<d.data.length;i+=4){const L=d.data[i];d.data[i]=col[0]*255;d.data[i+1]=col[1]*255;d.data[i+2]=col[2]*255;d.data[i+3]=L}x.putImageData(d,0,0);return c}
 (async()=>{
   try{
-    const[js,img,mwi,st,hl,bin]=await Promise.all([fetch('sky1955.json').then(r=>r.json()),ld('sky1955.png'),ld('milkyway.png'),ld('star16x16.png'),ld('haloLune.png'),ld('stars1954.png')]);
+    const[js,img,mwi,st,hl,bin,img25,bin25]=await Promise.all([fetch('sky1955.json').then(r=>r.json()),ld('sky1955.png'),ld('milkyway.png'),ld('star16x16.png'),ld('haloLune.png'),ld('stars1954.png'),ld('sky2025.png'),ld('stars2025.png')]);
     ({meta,lines,colorTable}=js);
-    const d=pixels(img),n=meta.w*meta.h;R=new Uint8Array(n);G=new Uint8Array(n);B=new Uint8Array(n);for(let i=0;i<n;i++){R[i]=d[i*4];G[i]=d[i*4+1];B[i]=d[i*4+2];if(R[i])valid.push(i)}
+    const grid=im=>{const d=pixels(im),n=meta.w*meta.h,o={R:new Uint8Array(n),G:new Uint8Array(n),B:new Uint8Array(n),valid:[]};for(let i=0;i<n;i++){o.R[i]=d[i*4];o.G[i]=d[i*4+1];o.B[i]=d[i*4+2];if(o.R[i])o.valid.push(i)}return o};
+    const starsOf=im=>{const sp=pixels(im),raw=new Uint8Array(sp.length/4*3);for(let i=0,j=0;i<sp.length;i+=4){raw[j++]=sp[i];raw[j++]=sp[i+1];raw[j++]=sp[i+2]}const dv=new DataView(raw.buffer),ns=26658,o={n:ns,ra:new Float32Array(ns),dec:new Float32Array(ns),mag:new Float32Array(ns),bv:new Float32Array(ns)};
+      for(let i=0;i<ns;i++){o.ra[i]=dv.getUint16(i*8,true)/65536*360;o.dec[i]=dv.getInt16(i*8+2,true)/360;o.mag[i]=dv.getInt16(i*8+4,true)/1000;o.bv[i]=dv.getInt16(i*8+6,true)/1000}return o};
     mwTex={w:mwi.width,h:mwi.height,d:pixels(mwi)};
     sprites=colorTable.map(c=>tint(st,c,32));halo=colorTable.map(c=>tint(hl,c,128));
-    const sp=pixels(bin),raw=new Uint8Array(sp.length/4*3);for(let i=0,j=0;i<sp.length;i+=4){raw[j++]=sp[i];raw[j++]=sp[i+1];raw[j++]=sp[i+2]}const dv=new DataView(raw.buffer),ns=26658;stars={n:ns,ra:new Float32Array(ns),dec:new Float32Array(ns),mag:new Float32Array(ns),bv:new Float32Array(ns)};
-    for(let i=0;i<ns;i++){stars.ra[i]=dv.getUint16(i*8,true)/65536*360;stars.dec[i]=dv.getInt16(i*8+2,true)/360;stars.mag[i]=dv.getInt16(i*8+4,true)/1000;stars.bv[i]=dv.getInt16(i*8+6,true)/1000}
-    buildMapImg();
+    DS[1954]={...grid(img),stars:starsOf(bin)};DS[2025]={...grid(img25),stars:starsOf(bin25)};
+    for(const y of[1954,2025]){({R,G,B,valid}=DS[y]);buildMapImg();DS[y].mapImg=mapImg}
+    ({R,G,B,valid,stars,mapImg}=DS[1954]);
     let s0=null;try{s0=+localStorage.getItem('sky1954-sel')}catch(e){}
     if(s0&&R[s0]){const r=Math.floor(s0/meta.w);pick(meta.west+(s0%meta.w+.5)*meta.step,meta.north-(r+.5)*meta.step)}else pick(-80.9,44.15);
   }catch(e){$('where').textContent='Could not load the sky: '+e.message}
